@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <title>Startup List</title>
+</head>
+<body>
+
+<div>
+    <!-- The form below should invoke the method StartupController.listAll -->
+    <form id="filter-form" th:method="GET">
+        <label for="name">Startup Name</label>
+        <input id="name" type="text" name="name"/>
+
+        <label for="valuation">Valuation (in millions)</label>
+        <input id="valuation" type="number" name="valuation"/>
+
+        <label for="yearFounded">Year Founded</label>
+        <input id="yearFounded" type="number" min="2000" name="yearFounded"/>
+
+        <label for="industry">Industry</label>
+        <select id="industry" name="industry">
+            <option value="">All</option>
+            <!-- For each Industry you should have one <option> like below  -->
+            <option th:each="i : ${industries}"
+                    th:value="${i}"
+                    th:text="${i}"
+                    th:selected="${industry != null && industry == i}">
+            </option>
+
+<!--            <option>[industry]</option>-->
+        </select>
+
+        <label for="founderId">Founder</label>
+        <select id="founderId" name="founderId">
+            <option value="">All</option>
+            <!-- For each founder you should have one <option> like below  -->
+            <option th:each="f : ${founders}"
+                    th:value="${f.id}"
+                    th:text="${f.name}"
+                    th:selected="${founderId != null && founderId == f.id}">
+            </option>
+
+<!--            <option>[founder.name]</option>-->
+        </select>
+
+        <button id="filter" type="submit">Filter</button>
+    </form>
+
+    <div>
+        <!-- StartupController.showAdd -->
+        <a sec:authorize="hasRole('ADMIN')" class="add-item" href="startups/add">Add new startup</a>
+    </div>
+
+    <table>
+        <tr>
+            <th>Startup Name</th>
+            <th>Valuation</th>
+            <th>Year Founded</th>
+            <th>Industry</th>
+            <th>Founder</th>
+            <th>Active/Deactivated</th>
+            <th>Actions</th>
+        </tr>
+        <!-- For each startup you should have one <tr> like below -->
+        <tr class="item" th:each="s : ${startups}">
+            <td th:text="${s.name}"></td>
+            <td th:text="${s.valuation}"></td>
+            <td th:tex="${s.yearFounded}"></td>
+            <td th:text="${s.industry}"></td>
+            <td th:text="${s.founder.name}"></td>
+            <td th:text="${s.active} ? 'ACTIVATED' : 'DEACTIVATED'"></td>
+            <td>
+                <!-- StartupController.edit -->
+                <a sec:authorize="hasRole('ADMIN')" class="edit-item" th:href="@{'/startups/edit/{id}' (id=${s.id})}">Edit</a>
+
+                <!-- StartupController.delete -->
+                <form sec:authorize="hasRole('ADMIN')" th:action="@{'/startups/delete/{id}' (id=${s.id})}"
+                      th:method="POST">
+                    <button type="submit" class="delete-item">Delete</button>
+                </form>
+
+                <!-- StartupController.close -->
+                <form sec:authorize="hasRole('ADMIN')" th:if="${s.isActive()}"
+                      th:action="@{'/startups/deactivate/{id}' (id=${s.id})}"
+                      th:method="POST">
+                    <button type="submit" class="close-item">Deactivate</button>
+                </form>
+
+            </td>
+        </tr>
+    </table>
+</div>
+
+<div>
+    <ul id="nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/login">Login</a></li>
+        <li><a href="/logout">Logout</a></li>
+    </ul>
+</div>
+
+</body>
+</html>
